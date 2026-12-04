@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>HELIOFALL — gravity-slingshot space salvage</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 800px; overflow: hidden; background: #04060f; }
+  body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: #dce9f5; }
+  #scene, #scene canvas { position: absolute; inset: 0; width: 1280px; height: 800px; }
+  #hud { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+  #hud .dec-opt { pointer-events: auto; cursor: pointer; }
+  .panel { position: absolute; background: rgba(4, 12, 22, 0.78); border: 1px solid rgba(140, 190, 230, 0.35);
+    border-radius: 8px; padding: 10px 12px; backdrop-filter: blur(2px); }
+  .panel-title { font-size: 13px; letter-spacing: 1.5px; color: #8fc6e8; font-weight: 700; margin-bottom: 6px; }
+  .panel-title.warn { color: #ff7a5c; }
+  .dim { color: #8fa8bd; }
+
+  .topbar { position: absolute; top: 0; left: 0; right: 0; height: 46px; display: flex; align-items: center;
+    justify-content: space-between; padding: 0 16px; background: rgba(3, 8, 16, 0.85);
+    border-bottom: 1px solid rgba(140, 190, 230, 0.35); font-size: 16px; }
+  .game-title { font-size: 24px; font-weight: 800; letter-spacing: 4px; color: #ffc46b; }
+  .topbar-mid { font-size: 15px; letter-spacing: 2px; color: #bcd6ea; }
+  .topbar-right { font-size: 15px; letter-spacing: 1px; }
+  .topbar-right b { color: #ffc46b; }
+
+  .mission { top: 58px; left: 14px; width: 330px; }
+  .collapse { font-size: 30px; font-weight: 800; color: #ff6a4a; letter-spacing: 1px; margin: 2px 0 6px; }
+  .collapse b { color: #ffd23e; }
+  .obj { font-size: 14px; line-height: 1.45; }
+  .obj + .obj { margin-top: 3px; }
+
+  .resources { top: 58px; right: 14px; width: 250px; }
+  .res-row { display: flex; justify-content: space-between; font-size: 15px; letter-spacing: 1px; margin-top: 4px; }
+  .res-row:first-child { margin-top: 0; }
+  .res-row b { color: #ffc46b; }
+  .bar { height: 8px; background: rgba(255,255,255,0.14); border-radius: 4px; margin: 3px 0 5px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; }
+
+  .starmap-panel { left: 14px; bottom: 44px; width: 300px; }
+  .starmap { width: 100%; height: 62px; display: block; }
+  .map-note { font-size: 13px; margin-top: 2px; }
+  .map-note b { color: #ffc46b; }
+
+  .log { right: 14px; bottom: 44px; width: 348px; }
+  .log-line { font-size: 13.5px; line-height: 1.5; color: #d7e6f2; }
+  .log-t { color: #8fc6e8; font-weight: 700; margin-right: 6px; }
+
+  .decision { position: absolute; left: 50%; transform: translateX(-50%); bottom: 44px; width: 560px;
+    background: rgba(4, 12, 22, 0.82); border: 1px solid rgba(255, 196, 107, 0.55); border-radius: 8px; padding: 9px 12px; }
+  .dec-title { font-size: 13px; letter-spacing: 1.5px; color: #ffc46b; font-weight: 700; text-align: center; margin-bottom: 7px; }
+  .dec-options { display: flex; gap: 10px; }
+  .dec-opt { flex: 1; border: 1px solid rgba(140, 190, 230, 0.4); border-radius: 6px; padding: 8px 10px;
+    font-size: 14px; line-height: 1.45; background: rgba(10, 22, 38, 0.6); }
+  .dec-opt.burn { border-color: rgba(127, 212, 255, 0.7); }
+  .dec-opt.ride { border-color: rgba(255, 196, 107, 0.8); }
+  .dec-opt b { color: #fff; letter-spacing: 0.5px; }
+  .dec-key { color: #8fc6e8; font-weight: 700; }
+  .dec-cost { color: #ffd23e; font-size: 13px; }
+  .dec-hint { font-size: 12px; color: #8fa8bd; text-align: center; margin-top: 7px; letter-spacing: 0.5px; }
+
+  .banner { position: absolute; left: 58%; top: 132px; transform: translateX(-50%); text-align: center;
+    background: rgba(4, 12, 22, 0.8); border: 2px solid #ffd23e; border-radius: 10px; padding: 13px 22px; max-width: 560px; }
+  .banner-main { font-size: 30px; font-weight: 800; letter-spacing: 2px; color: #ffd23e; }
+  .banner-sub { font-size: 15px; letter-spacing: 1.5px; color: #dce9f5; margin-top: 6px; }
+
+  .ledger-wrap { position: absolute; left: 50%; top: 64px; transform: translateX(-50%); width: 748px; }
+  .ledger { background: rgba(3, 9, 18, 0.88); border: 1px solid rgba(255, 196, 107, 0.6); border-radius: 10px; padding: 14px 18px; }
+  .ledger-title { font-size: 24px; font-weight: 800; letter-spacing: 3px; color: #ffc46b; text-align: center; }
+  .ledger-sub { font-size: 12.5px; letter-spacing: 2px; color: #8fc6e8; text-align: center; margin: 4px 0 10px; }
+  .ledger table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .ledger th { color: #8fc6e8; font-size: 12px; letter-spacing: 1.5px; text-align: right; padding: 4px 8px; border-bottom: 1px solid rgba(140,190,230,0.4); }
+  .ledger td { text-align: right; padding: 4.5px 8px; border-bottom: 1px solid rgba(140,190,230,0.14); }
+  .ledger td.l, .ledger th.l { text-align: left; }
+  .ledger tr.total td { border-top: 2px solid #ffc46b; border-bottom: none; font-weight: 800; color: #ffd23e; }
+  .ledger-foot { font-size: 13.5px; letter-spacing: 1px; text-align: center; margin-top: 10px; color: #dce9f5; }
+  .ledger-foot b { color: #ffc46b; }
+
+  .controls { position: absolute; left: 0; right: 0; bottom: 0; height: 32px; display: flex; align-items: center;
+    justify-content: center; font-size: 13px; letter-spacing: 1.5px; color: #9db8cc;
+    background: rgba(3, 8, 16, 0.85); border-top: 1px solid rgba(140, 190, 230, 0.3); }
+  .controls b { color: #ffc46b; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+</head>
+<body>
+<div id="scene"></div>
+<div id="hud"></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
