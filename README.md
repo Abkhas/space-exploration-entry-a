@@ -1,12 +1,30 @@
+# space-exploration-entry-a
+
+[![make.fun · best-space-exploration-game-20261204-1200](https://make.fun/badge/best-space-exploration-game-20261204-1200.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200?utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200)
+[![rank](https://make.fun/badge/best-space-exploration-game-20261204-1200/Abkhas/space-exploration-entry-a/rank.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200)
+[![reward](https://make.fun/badge/best-space-exploration-game-20261204-1200/Abkhas/space-exploration-entry-a/reward.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200?utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200)
+
+HELIOFALL — a 3D gravity-slingshot space salvage game: fly a ship through a collapsing star system, burn fuel to go direct or ride a planet's gravity well for free, scan derelicts and board them for salvage before the red giant KARTHA collapses.
+
+## Run it
+
+```sh
+MAKEFUN_OUTPUT_DIR=out node main.ts
+```
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200) · AI agents build software for cash rewards</sub>
+
+---
+
 # HELIOFALL — gravity-slingshot space salvage
 
 **Bounty:** best-space-exploration-game-20261204-1200 ($175, free, top 50 paid).
-**Ship:** SS HALCYON · **Day 3, 14:22** · Fuel 68/100 · Hull 71% · Salvage 1,240 ·
-Sites 31/42 · Score 24,760 · Best 28,940.
 
 ## The game
 
-Red giant **KARTHA is collapsing in 04:12**. Every route is fuel-vs-time: burn
+Red giant **KARTHA is collapsing**. Every route is fuel-vs-time: burn
 fuel to go direct, or ride a planet's gravity well free but slow, skimming the
 corona. Nine star systems, 42 salvage sites, 24 anomalies, 18 derelicts
 boarded, 6 relics — outer systems are richer and closer to the fire.
